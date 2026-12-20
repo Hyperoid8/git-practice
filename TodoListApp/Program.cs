@@ -44,6 +44,14 @@ class Program
             {
                 PrintProfile(firstName, lastName, birthYear);
             }
+            else if (input.StartsWith("add "))
+            {
+                AddTask(input, ref todos, ref statuses, ref dates, ref taskCount);
+            }
+            else if (input == "view")
+            {
+                ViewTasks(todos, statuses, dates, taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -91,5 +99,47 @@ class Program
         todos = newTodos;
         statuses = newStatuses;
         dates = newDates;
+    }
+    
+    static void AddTask(
+        string input,
+        ref string[] todos,
+        ref bool[] statuses,
+        ref DateTime[] dates,
+        ref int taskCount)
+    {
+        string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
+        string taskText = parts.Length >= 2 ? parts[1].Trim() : "";
+
+        if (string.IsNullOrWhiteSpace(taskText))
+        {
+            Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\"");
+            return;
+        }
+
+        EnsureCapacity(ref todos, ref statuses, ref dates, taskCount);
+
+        todos[taskCount] = taskText;
+        statuses[taskCount] = false;
+        dates[taskCount] = DateTime.Now;
+        taskCount++;
+
+        Console.WriteLine("Задача добавлена.");
+    }
+
+    static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
+    {
+        if (taskCount == 0)
+        {
+            Console.WriteLine("Задач пока нет.");
+            return;
+        }
+
+        for (int i = 0; i < taskCount; i++)
+        {
+            string statusText = statuses[i] ? "сделано" : "не сделано";
+            string dateText = dates[i].ToString(DateFormat);
+            Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
+        }
     }
 }
