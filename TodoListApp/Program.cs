@@ -43,6 +43,31 @@ class Program
             {
                 Console.WriteLine($"{firstName} {lastName}, {birthYear}");
             }
+            else if (input.StartsWith("add "))
+            {
+                string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
+                string taskText = parts.Length >= 2 ? parts[1].Trim() : "";
+
+                if (string.IsNullOrWhiteSpace(taskText))
+                {
+                    Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\"");
+                    continue;
+                }
+
+                if (taskCount >= todos.Length)
+                {
+                    string[] expanded = new string[todos.Length * 2];
+                    for (int i = 0; i < todos.Length; i++)
+                    {
+                        expanded[i] = todos[i];
+                    }
+                    todos = expanded;
+                }
+
+                todos[taskCount] = taskText;
+                taskCount++;
+                Console.WriteLine("Задача добавлена.");
+            }
             else if (input == "view")
             {
                 bool hasTasks = false;
