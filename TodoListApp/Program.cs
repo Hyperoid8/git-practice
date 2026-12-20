@@ -60,6 +60,10 @@ class Program
             {
                 UpdateTask(input, todos, dates, taskCount);
             }
+            else if (input.StartsWith("delete "))
+            {
+                DeleteTask(input, todos, statuses, dates, ref taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -203,5 +207,40 @@ class Program
         todos[index] = newText;
         dates[index] = DateTime.Now;
         Console.WriteLine("Задача обновлена.");
+    }
+
+    static void DeleteTask(
+        string input,
+        string[] todos,
+        bool[] statuses,
+        DateTime[] dates,
+        ref int taskCount)
+    {
+        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int index))
+        {
+            Console.WriteLine("Неверный формат. Используйте: delete <idx>");
+            return;
+        }
+
+        if (index < 0 || index >= taskCount)
+        {
+            Console.WriteLine("Некорректный индекс задачи.");
+            return;
+        }
+
+        for (int i = index; i < taskCount - 1; i++)
+        {
+            todos[i] = todos[i + 1];
+            statuses[i] = statuses[i + 1];
+            dates[i] = dates[i + 1];
+        }
+
+        taskCount--;
+        todos[taskCount] = string.Empty;
+        statuses[taskCount] = false;
+        dates[taskCount] = default;
+
+        Console.WriteLine("Задача удалена.");
     }
 }
