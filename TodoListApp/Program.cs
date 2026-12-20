@@ -2,6 +2,10 @@
 
 class Program
 {
+    private const int InitialCapacity = 2;
+    private const int GrowthFactor = 2;
+    private const string DateFormat = "yyyy-MM-dd HH:mm";
+
     static void Main()
     {
         Console.WriteLine("Работу выполнил: Строгецкий");
@@ -18,7 +22,9 @@ class Program
         int age = DateTime.Now.Year - birthYear;
         Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст {age}");
 
-        string[] todos = new string[2];
+        string[] todos = new string[InitialCapacity];
+        bool[] statuses = new bool[InitialCapacity];
+        DateTime[] dates = new DateTime[InitialCapacity];
         int taskCount = 0;
 
         while (true)
@@ -26,69 +32,64 @@ class Program
             Console.Write("> ");
             string input = (Console.ReadLine() ?? "").Trim();
 
-           if (input == "exit")
+            if (input == "exit")
             {
                 break;
             }
             else if (input == "help")
             {
-                Console.WriteLine("Доступные команды:");
-                Console.WriteLine("  help                 - список команд");
-                Console.WriteLine("  profile              - данные пользователя");
-                Console.WriteLine("  add \"текст задачи\"   - добавить задачу");
-                Console.WriteLine("  view                 - показать задачи");
-                Console.WriteLine("  exit                 - выход из программы");
+                PrintHelp();
             }
             else if (input == "profile")
             {
-                Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-            }
-            else if (input.StartsWith("add "))
-            {
-                string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
-                string taskText = parts.Length >= 2 ? parts[1].Trim() : "";
-
-                if (string.IsNullOrWhiteSpace(taskText))
-                {
-                    Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\"");
-                    continue;
-                }
-
-                if (taskCount >= todos.Length)
-                {
-                    string[] expanded = new string[todos.Length * 2];
-                    for (int i = 0; i < todos.Length; i++)
-                    {
-                        expanded[i] = todos[i];
-                    }
-                    todos = expanded;
-                }
-
-                todos[taskCount] = taskText;
-                taskCount++;
-                Console.WriteLine("Задача добавлена.");
-            }
-            else if (input == "view")
-            {
-                bool hasTasks = false;
-                for (int i = 0; i < taskCount; i++)
-                {
-                    if (!string.IsNullOrWhiteSpace(todos[i]))
-                    {
-                        Console.WriteLine($"{i + 1}. {todos[i]}");
-                        hasTasks = true;
-                    }
-                }
-
-                if (!hasTasks)
-                {
-                    Console.WriteLine("Задач пока нет.");
-                }
+                PrintProfile(firstName, lastName, birthYear);
             }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
             }
         }
-    } 
+    }
+
+    static void PrintHelp()
+    {
+        Console.WriteLine("Доступные команды:");
+        Console.WriteLine("  help                    - список команд");
+        Console.WriteLine("  profile                 - данные пользователя");
+        Console.WriteLine("  add \"текст задачи\"      - добавить задачу");
+        Console.WriteLine("  view                    - показать задачи");
+        Console.WriteLine("  done <idx>              - отметить задачу выполненной");
+        Console.WriteLine("  update <idx> \"новый_текст\" - обновить текст задачи");
+        Console.WriteLine("  delete <idx>            - удалить задачу по индексу");
+        Console.WriteLine("  exit                    - выход из программы");
+    }
+
+    static void PrintProfile(string firstName, string lastName, int birthYear)
+    {
+        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+    }
+
+    static void EnsureCapacity(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, int taskCount)
+    {
+        if (taskCount < todos.Length)
+        {
+            return;
+        }
+
+        int newCapacity = todos.Length * GrowthFactor;
+        string[] newTodos = new string[newCapacity];
+        bool[] newStatuses = new bool[newCapacity];
+        DateTime[] newDates = new DateTime[newCapacity];
+
+        for (int i = 0; i < todos.Length; i++)
+        {
+            newTodos[i] = todos[i];
+            newStatuses[i] = statuses[i];
+            newDates[i] = dates[i];
+        }
+
+        todos = newTodos;
+        statuses = newStatuses;
+        dates = newDates;
+    }
 }
