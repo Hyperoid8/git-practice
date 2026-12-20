@@ -56,6 +56,10 @@ class Program
             {
                 MarkTaskDone(input, statuses, dates, taskCount);
             }
+            else if (input.StartsWith("update "))
+            {
+                UpdateTask(input, todos, dates, taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -165,5 +169,39 @@ class Program
         statuses[index] = true;
         dates[index] = DateTime.Now;
         Console.WriteLine("Задача отмечена выполненной.");
+    }
+
+    static void UpdateTask(string input, string[] todos, DateTime[] dates, int taskCount)
+    {
+        string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2)
+        {
+            Console.WriteLine("Неверный формат. Используйте: update <idx> \"new_text\"");
+            return;
+        }
+
+        string[] prefixParts = parts[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (prefixParts.Length != 2 || !int.TryParse(prefixParts[1], out int index))
+        {
+            Console.WriteLine("Неверный индекс задачи.");
+            return;
+        }
+
+        if (index < 0 || index >= taskCount)
+        {
+            Console.WriteLine("Некорректный индекс задачи.");
+            return;
+        }
+
+        string newText = parts[1].Trim();
+        if (string.IsNullOrWhiteSpace(newText))
+        {
+            Console.WriteLine("Текст задачи не может быть пустым.");
+            return;
+        }
+
+        todos[index] = newText;
+        dates[index] = DateTime.Now;
+        Console.WriteLine("Задача обновлена.");
     }
 }
