@@ -52,7 +52,7 @@ class Program
             }
             else if (input == "view")
             {
-                ViewTasks(todos, statuses, dates, taskCount);
+                ViewTasks(input, todos, statuses, dates, taskCount);
             }
             else if (input.StartsWith("done "))
             {
@@ -201,7 +201,18 @@ static void AddTask(
         Console.WriteLine("Задача добавлена.");
     }
 
-    static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
+static string FormatPreview(string? text)
+    {
+        string safe = (text ?? string.Empty).Replace("\r\n", " ").Replace('\n', ' ');
+        if (safe.Length <= PreviewLength)
+        {
+            return safe;
+        }
+
+        return safe.Substring(0, PreviewLength) + "...";
+    }
+
+    static void ViewTasks(string input, string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
     {
         if (taskCount == 0)
         {
@@ -209,12 +220,73 @@ static void AddTask(
             return;
         }
 
+        bool showAll = HasFlag(input, "--all", 'a');
+        bool showIndex = showAll || HasFlag(input, "--index", 'i');
+        bool showStatus = showAll || HasFlag(input, "--status", 's');
+        bool showDate = showAll || HasFlag(input, "--update-date", 'd');
+
+        const int textWidth = PreviewLength + 3;
+
+        var header = new StringBuilder();
+        var separator = new StringBuilder();
+
+        if (showIndex)
+        {
+            header.Append($"| {"Idx",-4} ");
+            separator.Append("+------");
+        }
+
+        header.Append($"| {"Task",-textWidth} ");
+        separator.Append("+" + new string('-', textWidth + 2));
+
+        if (showStatus)
+        {
+            header.Append($"| {"Status",-12} ");
+            separator.Append("+--------------");
+        }
+
+        if (showDate)
+        {
+            header.Append($"| {"Updated",-16} ");
+            separator.Append("+------------------");
+        }
+
+        header.Append('|');
+        separator.Append('+');
+
+        Console.WriteLine(separator.ToString());
+        Console.WriteLine(header.ToString());
+        Console.WriteLine(separator.ToString());
+
         for (int i = 0; i < taskCount; i++)
         {
-            string statusText = statuses[i] ? "сделано" : "не сделано";
-            string dateText = dates[i].ToString(DateFormat);
-            Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
+            var row = new StringBuilder();
+
+            if (showIndex)
+            {
+                row.Append($"| {i,-4} ");
+            }
+
+            string preview = FormatPreview(todos[i]);
+            row.Append($"| {preview,-textWidth} ");
+
+            if (showStatus)
+            {
+                string statusText = statuses[i] ? "сделано" : "не сделано";
+                row.Append($"| {statusText,-12} ");
+            }
+
+            if (showDate)
+            {
+                string dateText = dates[i].ToString(DateFormat);
+                row.Append($"| {dateText,-16} ");
+            }
+
+            row.Append('|');
+            Console.WriteLine(row.ToString());
         }
+
+        Console.WriteLine(separator.ToString());
     }
 
     static void MarkTaskDone(string input, bool[] statuses, DateTime[] dates, int taskCount)
