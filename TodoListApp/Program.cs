@@ -52,6 +52,10 @@ class Program
             {
                 ViewTasks(todos, statuses, dates, taskCount);
             }
+            else if (input.StartsWith("done "))
+            {
+                MarkTaskDone(input, statuses, dates, taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -141,5 +145,25 @@ class Program
             string dateText = dates[i].ToString(DateFormat);
             Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
         }
+    }
+
+    static void MarkTaskDone(string input, bool[] statuses, DateTime[] dates, int taskCount)
+    {
+        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int index))
+        {
+            Console.WriteLine("Неверный формат. Используйте: done <idx>");
+            return;
+        }
+
+        if (index < 0 || index >= taskCount)
+        {
+            Console.WriteLine("Некорректный индекс задачи.");
+            return;
+        }
+
+        statuses[index] = true;
+        dates[index] = DateTime.Now;
+        Console.WriteLine("Задача отмечена выполненной.");
     }
 }
