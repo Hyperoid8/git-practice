@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Text;
 
 class Program
 {
     private const int InitialCapacity = 2;
     private const int GrowthFactor = 2;
     private const string DateFormat = "yyyy-MM-dd HH:mm";
+    private const int PreviewLength = 30;
 
     static void Main()
     {
@@ -71,18 +73,44 @@ class Program
         }
     }
 
+static bool HasFlag(string input, string longFlag, char shortFlag)
+    {
+        string[] tokens = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        foreach (string token in tokens)
+        {
+            if (token == longFlag)
+            {
+                return true;
+            }
+
+            if (token.StartsWith("-") && !token.StartsWith("--"))
+            {
+                string flags = token.Replace("-", "");
+                if (flags.Contains(shortFlag))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     static void PrintHelp()
     {
         Console.WriteLine("Доступные команды:");
-        Console.WriteLine("  help                    - список команд");
-        Console.WriteLine("  profile                 - данные пользователя");
-        Console.WriteLine("  add \"текст задачи\"      - добавить задачу");
-        Console.WriteLine("  view                    - показать задачи");
-        Console.WriteLine("  done <idx>              - отметить задачу выполненной");
-        Console.WriteLine("  update <idx> \"новый_текст\" - обновить текст задачи");
-        Console.WriteLine("  delete <idx>            - удалить задачу по индексу");
-        Console.WriteLine("  exit                    - выход из программы");
+        Console.WriteLine("  help                         - список команд");
+        Console.WriteLine("  profile                      - данные пользователя");
+        Console.WriteLine("  add \"текст\"                  - добавить задачу (однострочно)");
+        Console.WriteLine("  add --multiline | -m         - добавить многострочную задачу (конец: ! end)");
+        Console.WriteLine("  view [флаги]                 - таблица задач (-i/--index, -s/--status, -d/--update-date, -a/--all)");
+        Console.WriteLine("  read <idx>                   - полный текст, статус и дата задачи");
+        Console.WriteLine("  done <idx>                   - отметить задачу выполненной");
+        Console.WriteLine("  update <idx> \"новый_текст\"   - обновить текст задачи");
+        Console.WriteLine("  delete <idx>                 - удалить задачу по индексу");
+        Console.WriteLine("  exit                         - выход из программы");
     }
+
 
     static void PrintProfile(string firstName, string lastName, int birthYear)
     {
