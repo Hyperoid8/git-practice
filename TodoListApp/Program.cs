@@ -19,7 +19,17 @@ class Program
         string lastName = Console.ReadLine() ?? "";
 
         Console.Write("Введите год рождения: ");
-        int birthYear = int.Parse(Console.ReadLine() ?? "0");
+        int birthYear;
+        while (true)
+        {
+            Console.Write("Введите год рождения: ");
+            string yearInput = Console.ReadLine() ?? "";
+            if (int.TryParse(yearInput, out birthYear))
+            {
+                break;
+            }
+            Console.WriteLine("Введите корректный год числом.");
+        }
 
         int age = DateTime.Now.Year - birthYear;
         Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст {age}");
@@ -65,6 +75,10 @@ class Program
             else if (input.StartsWith("delete "))
             {
                 DeleteTask(input, todos, statuses, dates, ref taskCount);
+            }
+            else if (input.StartsWith("read "))
+            {
+                ReadTask(input, todos, statuses, dates, taskCount);
             }
             else
             {
@@ -376,5 +390,31 @@ static string FormatPreview(string? text)
         dates[taskCount] = default;
 
         Console.WriteLine("Задача удалена.");
+    }
+
+    static void ReadTask(string input, string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
+    {
+        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int index))
+        {
+            Console.WriteLine("Неверный формат. Используйте: read <idx>");
+            return;
+        }
+
+        if (index < 0 || index >= taskCount)
+        {
+            Console.WriteLine("Некорректный индекс задачи.");
+            return;
+        }
+
+        string fullText = todos[index] ?? string.Empty;
+        string statusText = statuses[index] ? "выполнена" : "не выполнена";
+        string dateText = dates[index].ToString(DateFormat);
+
+        Console.WriteLine($"Задача #{index}");
+        Console.WriteLine($"Статус: {statusText}");
+        Console.WriteLine($"Дата изменения: {dateText}");
+        Console.WriteLine("Текст:");
+        Console.WriteLine(fullText);
     }
 }
