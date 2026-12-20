@@ -26,12 +26,27 @@ class Program
             Console.Write("> ");
             string input = (Console.ReadLine() ?? "").Trim();
 
-            if (input == "exit")
+           if (input == "exit")
             {
                 break;
             }
-
-            Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+            else if (input == "help")
+            {
+                Console.WriteLine("Доступные команды:");
+                Console.WriteLine("  help                 - список команд");
+                Console.WriteLine("  profile              - данные пользователя");
+                Console.WriteLine("  add \"текст задачи\"   - добавить задачу");
+                Console.WriteLine("  view                 - показать задачи");
+                Console.WriteLine("  exit                 - выход из программы");
+            }
+            else if (input == "profile")
+            {
+                Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+            }
+            else
+            {
+                Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+            }
         }
-    }
+    } 
 }
