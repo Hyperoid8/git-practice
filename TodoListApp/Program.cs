@@ -141,19 +141,53 @@ static bool HasFlag(string input, string longFlag, char shortFlag)
         dates = newDates;
     }
     
-    static void AddTask(
+static void AddTask(
         string input,
         ref string[] todos,
         ref bool[] statuses,
         ref DateTime[] dates,
         ref int taskCount)
     {
-        string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
-        string taskText = parts.Length >= 2 ? parts[1].Trim() : "";
+        string taskText;
+
+        if (HasFlag(input, "--multiline", 'm'))
+        {
+            Console.WriteLine("Многострочный ввод. Завершите строкой: ! end");
+            var builder = new StringBuilder();
+
+            while (true)
+            {
+                Console.Write("> ");
+                string? line = Console.ReadLine();
+                if (line is null)
+                {
+                    break;
+                }
+
+                if (line.Trim() == "! end")
+                {
+                    break;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append('\n');
+                }
+
+                builder.Append(line);
+            }
+
+            taskText = builder.ToString().Trim();
+        }
+        else
+        {
+            string[] parts = input.Split('"', StringSplitOptions.RemoveEmptyEntries);
+            taskText = parts.Length >= 2 ? parts[1].Trim() : "";
+        }
 
         if (string.IsNullOrWhiteSpace(taskText))
         {
-            Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\"");
+            Console.WriteLine("Неверный формат. Используйте: add \"текст\" или add --multiline");
             return;
         }
 
