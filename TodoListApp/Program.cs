@@ -43,6 +43,23 @@ class Program
             {
                 Console.WriteLine($"{firstName} {lastName}, {birthYear}");
             }
+            else if (input == "view")
+            {
+                bool hasTasks = false;
+                for (int i = 0; i < taskCount; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(todos[i]))
+                    {
+                        Console.WriteLine($"{i + 1}. {todos[i]}");
+                        hasTasks = true;
+                    }
+                }
+
+                if (!hasTasks)
+                {
+                    Console.WriteLine("Задач пока нет.");
+                }
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
